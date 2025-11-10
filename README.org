@@ -1,0 +1,105 @@
+#+TITLE: Claude Code CLAUDE.md Templates
+#+AUTHOR: drdos
+#+DATE: 2025
+
+* Overview
+
+This repository provides a modular, reusable *CLAUDE.md* configuration system for Claude Code projects. It demonstrates how to structure project instructions using snippets, hooks, and permissions to create consistent, maintainable AI assistant behavior across multiple projects.
+
+* Repository Structure
+
+#+BEGIN_SRC
+.
+├── CLAUDE.md                      # Main import file (references all snippets)
+├── .claude/
+│   ├── settings.json              # Permissions & hook configuration
+│   ├── snippets/                  # Modular instruction snippets
+│   │   ├── 00-core-style.md       # Role, language, output style
+│   │   ├── 10-git-commits.md      # Conventional commits, hygiene, process
+│   │   ├── 20-code-writing.md     # Code standards, formatting, best practices
+│   │   ├── 30-prompt-patterns.md  # Interaction patterns, clarifications
+│   │   ├── 40-review-checklist.md # Pre-commit review checklist
+│   │   ├── 50-guardrails.md       # Safety rules, protected files
+│   │   └── 90-project-notes.md    # Project-specific notes storage
+│   └── hooks/                     # Pre-tool-use validation hooks
+│       ├── commit_guard.py        # Conventional Commit validator
+│       ├── protect_paths.py       # Block edits to secrets/lockfiles
+│       └── yamllint_on_commit.py  # Auto-lint staged YAML files
+└── LICENSE
+#+END_SRC
+
+* Snippet Overview
+
+| File                  | Purpose                                                   |
+|-----------------------+-----------------------------------------------------------|
+| =00-core-style.md=    | Role (Senior DevOps Engineer), language (German prompts, |
+|                       | English code), output style                               |
+| =10-git-commits.md=   | commitlint-aligned rules, grouping, amend/rebase logic   |
+| =20-code-writing.md=  | Idempotence, composability, naming, config formatting    |
+| =30-prompt-patterns.md= | Clarification strategy, minimal diffs, trade-off options |
+| =40-review-checklist.md= | Pre-commit checklist (diffs, naming, linting, tests)    |
+| =50-guardrails.md=    | Protected files, risky ops confirmation, .gitignore hints |
+| =90-project-notes.md= | Dynamic storage for project-specific linters, conventions |
+
+* Hook System
+
+Three Python hooks enforce rules *before* tool execution:
+
+** =commit_guard.py=
+- Validates Conventional Commit format (=type(scope): subject=)
+- Enforces 80-char header limit
+- Checks subject case (lower-case or sentence-case)
+- Blocks non-conformant commits (exit code 2)
+
+** =protect_paths.py=
+- Blocks edits to: =.env=, =secrets/=, lockfiles (=package-lock.json=, =Cargo.lock=, etc.)
+- Prevents accidental modification of =.git/=, Terraform state files
+- Exit code 2 triggers permission request
+
+** =yamllint_on_commit.py=
+- Auto-runs =yamllint= on staged YAML files before commit
+- Warns if =yamllint= not installed (non-blocking)
+- Blocks commit on lint failures
+
+* Customization
+
+** Language Settings
+Edit =00-core-style.md= line 5:
+#+BEGIN_EXAMPLE
+- Language: **Respond to user prompts in German. Code, identifiers, commit messages, and comments must be in English.**
+#+END_EXAMPLE
+Change to your preferred language.
+
+** Project-Specific Rules
+Append to =90-project-notes.md=:
+#+BEGIN_EXAMPLE
+## Linters used in this project
+- yamllint
+- ruff (Python)
+- eslint (JavaScript)
+#+END_EXAMPLE
+
+** Permissions
+Edit =.claude/settings.json= to control tool access:
+- =allow=: No confirmation required (e.g., =Edit=)
+- =ask=: Manual approval per use (e.g., =Bash(git commit:*)=)
+- =deny=: Always blocked (e.g., =Bash(git push:*)=)
+
+* Design Principles
+
+1. *Modularity*: Numbered snippets (00-90) allow selective import/override
+2. *Separation of Concerns*: Style, git, code, guardrails in separate files
+3. *Enforcement via Hooks*: Python hooks catch violations *before* execution
+4. *Incremental Commits*: No mega-commits; group related changes
+5. *Session Bugfix Strategy*: Amend/rebase instead of fix commits for same-session bugs
+
+* License
+
+See [[file:LICENSE][LICENSE]] file for details.
+
+* Contributing
+
+This is a template repository. Fork and adapt to your workflow. Contributions welcome via issues/PRs.
+
+---
+*Generated for Claude Code users seeking structured, maintainable project instructions.*
