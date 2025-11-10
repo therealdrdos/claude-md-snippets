@@ -1,0 +1,39 @@
+{
+"defaultMode": "plan",
+"includeCoAuthoredBy": false,
+"permissions": {
+"allow": [
+"Edit",
+"Bash(git add:*)"
+],
+"ask": [
+"Bash(git commit:*)",
+"Bash(git tag:*)",
+"Bash(git rebase:*)",
+"Bash(git reset:*)"
+],
+"deny": [
+"Bash(git push:*)",
+"Read(./.env)",
+"Read(./.env.*)",
+"Read(./secrets/**)"
+]
+},
+"hooks": {
+"PreToolUse": [
+{
+"matcher": "Bash(git commit:*)",
+"hooks": [
+{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/commit_guard.py" },
+{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/yamllint_on_commit.py" }
+]
+},
+{
+"matcher": "Edit|Write",
+"hooks": [
+{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect_paths.py" }
+]
+}
+]
+}
+}
